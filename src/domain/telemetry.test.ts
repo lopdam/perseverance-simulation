@@ -16,5 +16,6 @@ describe('telemetry', () => {
     expect(telemetry.speed).toBe(2)
     expect(telemetry.elevation).toBe(3)
     expect(telemetry.utc).toBe(LANDING_UTC)
+    expect(telemetry.lmstHours).toBeCloseTo(15.9, 0)
   })
 })

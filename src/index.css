@@ -29,6 +29,15 @@ body,
   position: relative;
 }
 
+.app canvas {
+  touch-action: none;
+  cursor: grab;
+}
+
+.app canvas:active {
+  cursor: grabbing;
+}
+
 .hud-layer {
   position: absolute;
   inset: 0;

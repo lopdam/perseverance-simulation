@@ -1,8 +1,10 @@
 import type { RefObject } from 'react'
 import type { CameraId } from '../domain/cameras'
 import type { Telemetry } from '../domain/telemetry'
+import { useMarsSun } from '../viewmodel/useMarsSun'
 import { useRoverViewModel } from '../viewmodel/useRoverViewModel'
 import { FollowCamera } from './FollowCamera'
+import { MarsSky } from './MarsSky'
 import { useRoverModel } from './model/useRoverModel'
 import { Rocks } from './Rocks'
 import { Rover } from './Rover'
@@ -20,15 +22,17 @@ export type WorldProps = {
 export const World = ({ onTelemetry, onCameraOpen, paused, keys }: WorldProps) => {
   const model = useRoverModel()
   const { chassis, rover, wheels } = useRoverViewModel(model.mounts, onTelemetry, paused, keys)
+  const sun = useMarsSun()
 
   return (
     <>
+      <MarsSky sun={sun} />
       <Terrain />
       <Rocks />
       <Rover model={model} chassis={chassis} wheels={wheels} onCameraOpen={onCameraOpen} />
       <Tracks wheels={wheels} count={model.parts.length} />
-      <SunLight rover={rover} />
-      <FollowCamera rover={rover} />
+      <SunLight rover={rover} sun={sun} />
+      <FollowCamera rover={rover} chassis={chassis} keys={keys} />
     </>
   )
 }

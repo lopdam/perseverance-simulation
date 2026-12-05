@@ -29,6 +29,18 @@ export const regolithTexture = (seed: number) =>
     })
   })
 
+export const haloTexture = () =>
+  canvasTexture(128, (context) => {
+    const glow = context.createRadialGradient(64, 64, 0, 64, 64, 64)
+    glow.addColorStop(0, 'rgb(255 255 250 / 1)')
+    glow.addColorStop(0.06, 'rgb(250 252 255 / 1)')
+    glow.addColorStop(0.1, 'rgb(210 228 255 / 0.55)')
+    glow.addColorStop(0.35, 'rgb(160 190 240 / 0.18)')
+    glow.addColorStop(1, 'rgb(160 190 240 / 0)')
+    context.fillStyle = glow
+    context.fillRect(0, 0, 128, 128)
+  })
+
 const GROUSERS_PER_TILE = 4
 
 export const treadTexture = () =>

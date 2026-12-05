@@ -20,6 +20,11 @@ export const ControlsHint = () => {
         <kbd>S</kbd> drive · <kbd>A</kbd>
         <kbd>D</kbd> steer
       </p>
+      <p>
+        Drag or <kbd>Q</kbd>
+        <kbd>E</kbd> look · scroll or <kbd>−</kbd>
+        <kbd>=</kbd> zoom
+      </p>
       <p className="hud-label">Click a glowing camera for a real Mars photo</p>
     </aside>
   )

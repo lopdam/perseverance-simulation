@@ -1,11 +1,15 @@
 import { mkdir } from 'node:fs/promises'
 import puppeteer from 'puppeteer-core'
+import { JEZERO, marsClock } from '../src/domain/marsSun.ts'
 
 const APP_URL = process.env.CHECK_URL ?? 'http://web:5173/'
 const OUT_DIR = 'e2e/screenshots'
 const CAMERAS = ['mastcam', 'navcam', 'hazcam', 'watson']
 const PHOTO_TIMEOUT_MS = 60_000
 const CHROMIUM_FLAGS = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+
+const SOL_MS = 88_775_244
+const DAYTIME_LMST = 13
 
 const inSequence = (items, step) => items.reduce((chain, item) => chain.then(() => step(item)), Promise.resolve())
 
@@ -50,6 +54,37 @@ const speedAbove = (page, limit) =>
 const pointer = (page, selector, type) =>
   page.$eval(selector, (button, eventType) => button.dispatchEvent(new PointerEvent(eventType, { bubbles: true, pointerType: 'touch' })), type)
 
+const canvasCenter = async (page) => {
+  const box = await page.$eval('canvas', (canvas) => {
+    const { x, y, width, height } = canvas.getBoundingClientRect()
+    return { x: x + width / 2, y: y + height / 3 }
+  })
+  return box
+}
+
+const checkMouseOrbit = async (page) => {
+  const { x, y } = await canvasCenter(page)
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 300, y - 80, { steps: 12 })
+  await page.mouse.up()
+  await page.mouse.wheel({ deltaY: 400 })
+  await new Promise((resolve) => setTimeout(resolve, 1200))
+  await page.screenshot({ path: `${OUT_DIR}/rover-orbit.png` })
+  console.log('✓ mouse orbit')
+}
+
+const checkTouchOrbit = async (page) => {
+  const { x, y } = await canvasCenter(page)
+  await page.touchscreen.touchStart(x, y)
+  await page.touchscreen.touchMove(x - 120, y + 20)
+  await page.touchscreen.touchMove(x - 200, y + 40)
+  await page.touchscreen.touchEnd()
+  await new Promise((resolve) => setTimeout(resolve, 1200))
+  await page.screenshot({ path: `${OUT_DIR}/rover-mobile-orbit.png` })
+  console.log('✓ touch orbit')
+}
+
 const checkTouchDrive = async (page) => {
   const forward = '.touch-button[aria-label="Drive forward"]'
   await page.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true })
@@ -62,6 +97,23 @@ const checkTouchDrive = async (page) => {
   await page.screenshot({ path: `${OUT_DIR}/rover-mobile-driving.png` })
   await pointer(page, forward, 'pointerup')
   console.log('✓ touch drive')
+  await checkTouchOrbit(page)
+}
+
+const checkDaytime = async (browser) => {
+  const offsetMs = (((DAYTIME_LMST - marsClock(Date.now(), JEZERO.lonEastDeg).lmstHours + 24) % 24) * SOL_MS) / 24
+  const day = await browser.newPage()
+  await day.evaluateOnNewDocument((offset) => {
+    const realNow = Date.now
+    Date.now = () => realNow() + offset
+  }, offsetMs)
+  await day.setViewport({ width: 1440, height: 900 })
+  await day.goto(APP_URL, { waitUntil: 'networkidle2', timeout: 120_000 })
+  await day.waitForFunction(() => /LMST\s*13:/.test(document.querySelector('.hud-mission')?.textContent ?? ''), { timeout: 120_000 })
+  await new Promise((resolve) => setTimeout(resolve, 2000))
+  await day.screenshot({ path: `${OUT_DIR}/rover-daytime.png` })
+  await day.close()
+  console.log('✓ daytime sun')
 }
 
 await mkdir(OUT_DIR, { recursive: true })
@@ -78,10 +130,13 @@ try {
   await page.waitForFunction((count) => document.querySelectorAll('[data-camera]').length === count, { timeout: 120_000 }, CAMERAS.length)
   await page.waitForSelector('a.hud-contact-link[href="https://github.com/lopdam"]')
   await page.waitForSelector('.touch-steer', { hidden: true })
+  await page.waitForFunction(() => /LMST\s*\d{2}:\d{2}/.test(document.querySelector('.hud-mission')?.textContent ?? ''))
   await page.screenshot({ path: `${OUT_DIR}/rover.png` })
   await inSequence(CAMERAS, (camera) => checkCamera(page, camera))
   await checkArrowBrowsing(page)
+  await checkMouseOrbit(page)
   await checkTouchDrive(page)
+  await checkDaytime(browser)
   if (pageErrors.length) throw new Error(`page errors: ${pageErrors.join(' | ')}`)
   console.log(`check passed, screenshots in ${OUT_DIR}`)
 } catch (error) {

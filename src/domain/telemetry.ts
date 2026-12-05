@@ -1,8 +1,10 @@
+import { JEZERO, marsClock } from './marsSun'
 import type { RoverState } from './rover'
 
 export type Telemetry = {
   utc: number
   sol: number
+  lmstHours: number
   speed: number
   headingDeg: number
   pitchDeg: number
@@ -23,6 +25,7 @@ const toCompass = (radians: number) => ((toDegrees(radians) % 360) + 360) % 360
 export const toTelemetry = (rover: RoverState, nowMs: number): Telemetry => ({
   utc: nowMs,
   sol: solAt(nowMs),
+  lmstHours: marsClock(nowMs, JEZERO.lonEastDeg).lmstHours,
   speed: Math.abs(rover.speed),
   headingDeg: toCompass(-rover.heading),
   pitchDeg: toDegrees(rover.pitch),

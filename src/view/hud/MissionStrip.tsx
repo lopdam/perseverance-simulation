@@ -1,7 +1,12 @@
 import type { Telemetry } from '../../domain/telemetry'
 
+const twoDigits = (value: number) => String(Math.floor(value)).padStart(2, '0')
+
+const clock = (hours: number) => `${twoDigits(hours)}:${twoDigits((hours % 1) * 60)}`
+
 const rows = (telemetry: Telemetry) => [
   ['Sol', String(telemetry.sol)],
+  ['LMST', clock(telemetry.lmstHours)],
   ['Odometer', `${telemetry.distance.toFixed(1)} m`],
   ['Elevation', `${telemetry.elevation.toFixed(1)} m`],
 ]
