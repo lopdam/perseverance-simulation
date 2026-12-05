@@ -56,9 +56,12 @@ page.on('console', (message) => message.type() === 'error' && pageErrors.push(me
   const response = await page.goto(APP_URL, { waitUntil: 'networkidle2', timeout: 120_000 })
   if (!response?.ok()) throw new Error(`${APP_URL} answered ${response?.status()}`)
   await page.waitForFunction((count) => document.querySelectorAll('[data-camera]').length === count, { timeout: 120_000 }, CAMERAS.length)
+  await page.waitForSelector('a.hud-contact-link[href="https://github.com/lopdam"]')
   await page.screenshot({ path: `${OUT_DIR}/rover.png` })
   await inSequence(CAMERAS, (camera) => checkCamera(page, camera))
   await checkArrowBrowsing(page)
+  await page.setViewport({ width: 390, height: 844 })
+  await page.screenshot({ path: `${OUT_DIR}/rover-mobile.png` })
   if (pageErrors.length) throw new Error(`page errors: ${pageErrors.join(' | ')}`)
   console.log(`check passed, screenshots in ${OUT_DIR}`)
 } catch (error) {

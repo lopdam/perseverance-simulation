@@ -55,6 +55,7 @@ A change is done only when:
   - Bottom-left attitude: an artificial horizon, pitch and roll, and the tilt status (caution at 15° or more, warning at 25° or more, shown with an icon and text, not by color alone).
   - Top-left mission strip: Sol, odometer and elevation.
   - Bottom-right controls hint: it fades out after the first drive key.
+  - Top-right developer contact: GitHub link only. It is the only HUD element with `pointer-events: auto`. Below 720 px it shows only the icon.
 - The HUD layer has `pointer-events: none`, so clicks go to the canvas.
 - Below 720 px the sparkline and hint are hidden.
 - Keyboard driving needs focus on the 3D view. Click it first.
@@ -91,7 +92,7 @@ src/view/model/cameraAnchors.ts   camera node centers for the hotspots
 src/view/CameraHotspots.tsx, photo/PhotoViewer.tsx, photo/PhotoFrame.tsx, photo/icons.tsx
 e2e/check.mjs                  browser part of npm run check
 src/view/Scene.tsx, World.tsx, Terrain.tsx, Rocks.tsx, Rover.tsx, Tracks.tsx, textures.ts, SunLight.tsx, FollowCamera.tsx
-src/view/hud/Hud.tsx, DriveCluster.tsx, AttitudeWidget.tsx, MissionStrip.tsx, ControlsHint.tsx, WarningIcon.tsx
+src/view/hud/Hud.tsx, DriveCluster.tsx, AttitudeWidget.tsx, MissionStrip.tsx, ControlsHint.tsx, DeveloperContact.tsx, WarningIcon.tsx
 src/App.tsx
 ```
 
