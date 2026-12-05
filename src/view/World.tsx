@@ -1,3 +1,4 @@
+import type { RefObject } from 'react'
 import type { CameraId } from '../domain/cameras'
 import type { Telemetry } from '../domain/telemetry'
 import { useRoverViewModel } from '../viewmodel/useRoverViewModel'
@@ -13,11 +14,12 @@ export type WorldProps = {
   onTelemetry: (telemetry: Telemetry) => void
   onCameraOpen: (camera: CameraId) => void
   paused: boolean
+  keys: RefObject<ReadonlySet<string>>
 }
 
-export const World = ({ onTelemetry, onCameraOpen, paused }: WorldProps) => {
+export const World = ({ onTelemetry, onCameraOpen, paused, keys }: WorldProps) => {
   const model = useRoverModel()
-  const { chassis, rover, wheels } = useRoverViewModel(model.mounts, onTelemetry, paused)
+  const { chassis, rover, wheels } = useRoverViewModel(model.mounts, onTelemetry, paused, keys)
 
   return (
     <>

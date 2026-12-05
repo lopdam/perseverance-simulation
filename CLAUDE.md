@@ -55,10 +55,11 @@ A change is done only when:
   - Bottom-left attitude: an artificial horizon, pitch and roll, and the tilt status (caution at 15° or more, warning at 25° or more, shown with an icon and text, not by color alone).
   - Top-left mission strip: Sol, odometer and elevation.
   - Bottom-right controls hint: it fades out after the first drive key.
-  - Top-right developer contact: GitHub link only. It is the only HUD element with `pointer-events: auto`. Below 720 px it shows only the icon.
+  - Top-right developer contact: GitHub link only. Besides the touch pads, it is the only HUD element with `pointer-events: auto`. Below 720 px it shows only the icon.
 - The HUD layer has `pointer-events: none`, so clicks go to the canvas.
 - Below 720 px the sparkline and hint are hidden.
 - Keyboard driving needs focus on the 3D view. Click it first.
+- Touch screens (`pointer: coarse`) get hold-to-drive pads that send the arrow key codes into the same pressed set: steering bottom-left, throttle bottom-right, 64 px buttons. The keyboard hint is hidden there. The pads also have `pointer-events: auto`.
 
 ## Camera photos
 - `src/domain/cameras.ts` lists four cameras (Mastcam-Z, Navcam, Front Hazcam, WATSON), each with its GLB node and 4 hand-picked photos from the raw-image API (`https://mars.nasa.gov/rss/api/?feed=raw_images&category=mars2020&feedtype=json&ver=1.2&num=100&page=0&order=sol+desc&search=%7CNAVCAM_LEFT%7C`).
@@ -85,14 +86,14 @@ src/domain/telemetry.ts        toTelemetry, solAt (sols since landing)
 src/domain/cameras.ts          CAMERAS with curated NASA photos, daysAgo, ageLabel
 src/domain/photoViewer.ts      viewer reducer: open, step, toggleZoom, close
 src/domain/*.test.ts
-src/viewmodel/useKeyboard.ts, roverInput.ts, vehicle.ts (Rapier raycast vehicle), useTelemetryFeed.ts, usePhotoViewer.ts
+src/viewmodel/useDriveInput.ts (keyboard + touch pressed set), roverInput.ts, vehicle.ts (Rapier raycast vehicle), useTelemetryFeed.ts, usePhotoViewer.ts
 src/viewmodel/useRoverViewModel.ts
 src/view/model/splitWheels.ts, useRoverModel.ts   split the GLB's single Wheels_objs mesh into 6 wheels
 src/view/model/cameraAnchors.ts   camera node centers for the hotspots
 src/view/CameraHotspots.tsx, photo/PhotoViewer.tsx, photo/PhotoFrame.tsx, photo/icons.tsx
 e2e/check.mjs                  browser part of npm run check
 src/view/Scene.tsx, World.tsx, Terrain.tsx, Rocks.tsx, Rover.tsx, Tracks.tsx, textures.ts, SunLight.tsx, FollowCamera.tsx
-src/view/hud/Hud.tsx, DriveCluster.tsx, AttitudeWidget.tsx, MissionStrip.tsx, ControlsHint.tsx, DeveloperContact.tsx, WarningIcon.tsx
+src/view/hud/Hud.tsx, DriveCluster.tsx, AttitudeWidget.tsx, MissionStrip.tsx, ControlsHint.tsx, DeveloperContact.tsx, WarningIcon.tsx, TouchDrive.tsx
 src/App.tsx
 ```
 

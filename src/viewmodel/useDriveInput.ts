@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
-export const useKeyboard = () => {
+export const useDriveInput = () => {
   const keys = useRef(new Set<string>())
 
   useEffect(() => {
@@ -18,5 +18,12 @@ export const useKeyboard = () => {
     }
   }, [])
 
-  return keys
+  const press = useCallback((code: string) => {
+    keys.current.add(code)
+  }, [])
+  const release = useCallback((code: string) => {
+    keys.current.delete(code)
+  }, [])
+
+  return { keys, press, release }
 }

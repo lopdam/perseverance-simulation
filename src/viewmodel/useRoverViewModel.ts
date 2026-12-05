@@ -1,11 +1,10 @@
 import { useFrame } from '@react-three/fiber'
 import { type RapierRigidBody, useBeforePhysicsStep, useRapier } from '@react-three/rapier'
-import { useEffect, useRef } from 'react'
+import { type RefObject, useEffect, useRef } from 'react'
 import { driveCommand, type WheelMount } from '../domain/drive'
 import { initialRover, nextRoverState, orientation, type RoverState } from '../domain/rover'
 import { toTelemetry, type Telemetry } from '../domain/telemetry'
 import { inputFromKeys } from './roverInput'
-import { useKeyboard } from './useKeyboard'
 import { createVehicle, readWheel, restingWheel, type VehicleController, type WheelState } from './vehicle'
 
 export type { WheelState } from './vehicle'
@@ -17,9 +16,9 @@ export const useRoverViewModel = (
   mounts: WheelMount[],
   onTelemetry: (telemetry: Telemetry) => void,
   paused: boolean,
+  keys: RefObject<ReadonlySet<string>>,
 ) => {
   const { world } = useRapier()
-  const keys = useKeyboard()
   const chassis = useRef<RapierRigidBody>(null)
   const vehicle = useRef<VehicleController | null>(null)
   const rover = useRef<RoverState>(initialRover)

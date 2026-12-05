@@ -697,8 +697,102 @@ kbd {
   }
 }
 
+.touch-pad {
+  display: none;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.touch-steer {
+  grid-area: steer;
+  justify-self: start;
+  align-self: end;
+}
+
+.touch-throttle {
+  grid-area: throttle;
+  flex-direction: column;
+  justify-self: end;
+  align-self: end;
+}
+
+.touch-button {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 1px solid rgb(224 176 138 / 0.4);
+  border-radius: 50%;
+  background: var(--hud-bg);
+  color: var(--hud-fg);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 100ms ease-out,
+    background 100ms ease-out;
+}
+
+.touch-button[data-pressed='true'] {
+  background: var(--hud-accent);
+  color: var(--hud-ground);
+  transform: scale(0.94);
+}
+
+.touch-button:focus-visible {
+  outline: 2px solid var(--hud-accent);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .hud-layer {
+    grid-template-areas:
+      'mission attitude contact'
+      '. . .'
+      'steer drive throttle';
+    padding-bottom: max(var(--hud-gap), env(safe-area-inset-bottom));
+  }
+
+  .hud-attitude {
+    justify-self: center;
+    align-self: start;
+  }
+
+  .touch-pad {
+    display: flex;
+  }
+
+  .hud-hint {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 720px) {
+  .hud-layer {
+    grid-template-rows: auto auto 1fr auto auto;
+    grid-template-areas:
+      'mission contact'
+      'attitude attitude'
+      '. .'
+      'steer throttle'
+      'drive drive';
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .hud-attitude {
+    justify-self: end;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hud-hint {
+    transition: none;
+  }
+
+  .touch-button {
     transition: none;
   }
 

@@ -8,4 +8,6 @@ const Icon = ({ path }: IconProps) => (
 
 export const ChevronLeft = () => <Icon path="M15 5 8 12l7 7" />
 export const ChevronRight = () => <Icon path="m9 5 7 7-7 7" />
+export const ChevronUp = () => <Icon path="m5 15 7-7 7 7" />
+export const ChevronDown = () => <Icon path="m5 9 7 7 7-7" />
 export const CloseIcon = () => <Icon path="M6 6l12 12M18 6 6 18" />
