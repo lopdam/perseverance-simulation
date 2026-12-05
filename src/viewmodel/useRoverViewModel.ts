@@ -11,8 +11,13 @@ import { createVehicle, readWheel, restingWheel, type VehicleController, type Wh
 export type { WheelState } from './vehicle'
 
 const PUBLISH_INTERVAL_SECONDS = 0.1
+const NO_KEYS: ReadonlySet<string> = new Set()
 
-export const useRoverViewModel = (mounts: WheelMount[], onTelemetry: (telemetry: Telemetry) => void) => {
+export const useRoverViewModel = (
+  mounts: WheelMount[],
+  onTelemetry: (telemetry: Telemetry) => void,
+  paused: boolean,
+) => {
   const { world } = useRapier()
   const keys = useKeyboard()
   const chassis = useRef<RapierRigidBody>(null)
@@ -20,6 +25,11 @@ export const useRoverViewModel = (mounts: WheelMount[], onTelemetry: (telemetry:
   const rover = useRef<RoverState>(initialRover)
   const wheels = useRef<WheelState[]>(mounts.map(() => restingWheel))
   const sincePublish = useRef(0)
+  const isPaused = useRef(paused)
+
+  useEffect(() => {
+    isPaused.current = paused
+  }, [paused])
 
   useEffect(
     () => () => {
@@ -40,7 +50,7 @@ export const useRoverViewModel = (mounts: WheelMount[], onTelemetry: (telemetry:
       speed: velocity.x * forward.x + velocity.y * forward.y + velocity.z * forward.z,
       yawRate: body.angvel().y,
     }
-    driveCommand(inputFromKeys(keys.current), motion, mounts).forEach(({ steering, engineForce, brake }, i) => {
+    driveCommand(inputFromKeys(isPaused.current ? NO_KEYS : keys.current), motion, mounts).forEach(({ steering, engineForce, brake }, i) => {
       controller.setWheelSteering(i, steering)
       controller.setWheelEngineForce(i, engineForce)
       controller.setWheelBrake(i, brake)

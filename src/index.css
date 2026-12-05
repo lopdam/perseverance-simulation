@@ -10,6 +10,8 @@
   --hud-radius: 10px;
   --hud-gap: 16px;
   --hud-font: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --hotspot: #9df3ff;
+  --hotspot-glow: rgb(157 243 255 / 0.55);
 }
 
 html,
@@ -301,8 +303,369 @@ kbd {
   }
 }
 
+.callout {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+.callout-anchor {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hotspot);
+}
+
+.callout-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 1px;
+  background: var(--hotspot-glow);
+  transform-origin: 0 0;
+}
+
+.hotspot {
+  position: absolute;
+  top: -22px;
+  left: -22px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hotspot-core {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--hotspot);
+  box-shadow:
+    0 0 6px 2px var(--hotspot-glow),
+    0 0 18px 6px var(--hotspot-glow);
+  animation: hotspot-pulse 2.4s ease-in-out infinite;
+}
+
+.hotspot-label {
+  position: absolute;
+  left: 50%;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--hud-bg);
+  color: var(--hud-fg);
+  font: 13px/1.2 var(--hud-font);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 150ms ease-out;
+  pointer-events: none;
+}
+
+.hotspot-above .hotspot-label {
+  bottom: calc(100% - 4px);
+}
+
+.hotspot-below .hotspot-label {
+  top: calc(100% - 4px);
+}
+
+.hotspot:hover .hotspot-label,
+.hotspot:focus-visible .hotspot-label {
+  opacity: 1;
+}
+
+.hotspot:focus-visible {
+  outline: 2px solid var(--hotspot);
+  outline-offset: 2px;
+}
+
+@keyframes hotspot-pulse {
+  50% {
+    transform: scale(1.35);
+    box-shadow:
+      0 0 10px 4px var(--hotspot-glow),
+      0 0 26px 10px var(--hotspot-glow);
+  }
+}
+
+.photo-dialog {
+  width: min(92vw, 1200px);
+  max-width: none;
+  max-height: none;
+  padding: 16px 16px 12px;
+  border: 0;
+  border-radius: var(--hud-radius);
+  background: #0e0704;
+  color: var(--hud-fg);
+  font: 14px/1.4 var(--hud-font);
+  overflow: hidden;
+}
+
+.photo-dialog::backdrop {
+  background: rgb(8 4 2 / 0.78);
+}
+
+.photo-zoomed {
+  width: 100vw;
+  height: 100vh;
+  padding: 0;
+  border-radius: 0;
+}
+
+.photo-figure {
+  margin: 0;
+}
+
+.photo-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+}
+
+.photo-zoom {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.photo-zoomed .photo-zoom {
+  cursor: zoom-out;
+}
+
+.photo-image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 72vh;
+  border-radius: 6px;
+  visibility: hidden;
+}
+
+.photo-zoomed .photo-image {
+  max-width: 100vw;
+  max-height: 100vh;
+  border-radius: 0;
+}
+
+.photo-frame[data-state='revealing'] .photo-image {
+  visibility: visible;
+  animation: photo-downlink 1.8s linear both;
+}
+
+.photo-frame[data-state='revealed'] .photo-image {
+  visibility: visible;
+}
+
+@keyframes photo-downlink {
+  from {
+    clip-path: inset(0 0 100% 0);
+    filter: brightness(1.6) saturate(0.4);
+  }
+  85% {
+    filter: brightness(1.1) saturate(0.9);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    filter: none;
+  }
+}
+
+.photo-status {
+  position: absolute;
+  margin: 0;
+  color: var(--hud-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.photo-text-button {
+  padding: 2px 6px;
+  border: 1px solid var(--hud-muted);
+  border-radius: 4px;
+  background: none;
+  color: var(--hud-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.photo-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  margin-top: 10px;
+  color: var(--hud-muted);
+}
+
+.photo-camera {
+  color: var(--hud-fg);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.photo-caption a {
+  color: var(--hud-accent);
+}
+
+.photo-zoomed .photo-caption,
+.photo-zoomed .photo-nav {
+  position: absolute;
+  bottom: 12px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--hud-bg);
+}
+
+.photo-zoomed .photo-caption {
+  left: 12px;
+}
+
+.photo-nav {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.photo-zoomed .photo-nav {
+  right: 12px;
+}
+
+.photo-count {
+  min-width: 4ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.photo-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(224 176 138 / 0.4);
+  border-radius: 50%;
+  background: var(--hud-bg);
+  color: var(--hud-fg);
+  cursor: pointer;
+  transition: background 150ms ease-out;
+}
+
+.photo-button:hover {
+  background: rgb(60 30 15 / 0.9);
+}
+
+.photo-close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 3;
+}
+
+.photo-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.photo-dialog :focus-visible {
+  outline: 2px solid var(--hotspot);
+  outline-offset: 2px;
+}
+
+.shutter {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.shutter-blade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: #000;
+  transform: scaleY(0);
+  animation: shutter-close 320ms ease-in-out both;
+}
+
+.shutter-top {
+  top: 0;
+  transform-origin: top;
+}
+
+.shutter-bottom {
+  bottom: 0;
+  transform-origin: bottom;
+}
+
+.shutter-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  animation: shutter-flash 380ms ease-out 260ms both;
+}
+
+@keyframes shutter-close {
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes shutter-flash {
+  from {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .photo-nav {
+    position: static;
+    justify-content: center;
+    margin-top: 8px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hud-hint {
     transition: none;
+  }
+
+  .hotspot-core {
+    animation: none;
+  }
+
+  .shutter {
+    display: none;
+  }
+
+  .photo-frame[data-state='revealing'] .photo-image {
+    animation: photo-fade 200ms ease-out both;
+  }
+}
+
+@keyframes photo-fade {
+  from {
+    opacity: 0;
   }
 }

@@ -104,3 +104,9 @@ Dependencies added: `three @react-three/fiber @react-three/drei simplex-noise`, 
   - mission strip (Sol, odometer, elevation)
   - a controls hint that fades out after the first drive key
 - The layout follows the ui-ux-pro-max review: the view center stays clear, status is shown with an icon and text as well as color, there is one `role="status"`, reduced motion is respected, and there is a compact layout below 720 px.
+
+## Phase 4 (done): Percy's cameras take real Mars photos
+- Four glowing callouts sit on the GLB camera nodes: Mastcam-Z, Navcam, Front Hazcam and WATSON. Each one names its camera on hover or keyboard focus.
+- Clicking one fires a shutter and flash, then a real NASA raw photo is revealed top to bottom. Click enlarges it, ←/→ browses, Esc goes back to driving.
+- 16 photos were hand-picked from the raw-image API after looking at contact sheets. Each caption shows the camera, the sol and how many days ago it was taken.
+- `npm run check` runs vitest, tsc and oxlint, then opens every camera in Chromium and saves screenshots.

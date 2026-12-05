@@ -1,13 +1,14 @@
 # Perseverance Mars Simulator
 
-A browser 3D simulation of NASA's Perseverance rover driving on Mars terrain, with a HUD of telemetry widgets over the 3D view. It's the demo project for a 1-hour Claude Code class.
+A browser 3D simulation of NASA's Perseverance rover driving on Mars terrain, with a HUD of telemetry widgets over the 3D view. The rover's cameras open real NASA raw photos. It's the demo project for a 1-hour Claude Code class.
 
 ## Stack
 - Vite + React + TypeScript
 - three, @react-three/fiber, @react-three/drei, simplex-noise
 - @react-three/rapier (Rapier physics: raycast vehicle with six wheels, Mars gravity −3.71 m/s², heightfield terrain)
 - Rover model: real NASA GLB in `public/models/perseverance.glb`, from https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/3D%20Models/Mars%202020%20Perseverance%20Rover/Mars%202020%20Perseverance%20Rover.glb
-- vitest for tests
+- vitest for tests; `npm run check` drives Chromium with puppeteer-core
+- Image: `node:24-bookworm-slim` plus Chromium (Debian, so the `node_modules` volume holds glibc binaries)
 
 ## Rules
 - Everything runs in containers (Podman). Never run `npm`, `npx` or `node` on the host.
@@ -33,15 +34,17 @@ podman compose run --rm web npx vitest run             # tests
 podman compose run --rm web npx tsc -b                 # type check
 podman compose run --rm web npx oxlint                 # lint
 podman compose run --rm web npx react-doctor@latest    # React analysis
+podman compose run --rm web npm run check              # vitest, tsc, oxlint, then a browser run against the dev server
 ```
 The Vite dev server must listen on `0.0.0.0` and use `server.watch.usePolling: true` so hot reload works through the bind mount. `node_modules` lives in the named volume `node_modules`, not on the host.
 Run the dev server detached (`-d`). An attached `up` exits when another `podman compose run` container finishes.
+`npm run check` opens `http://web:5173` (allowed in `server.allowedHosts`), so the dev server must be up. Its screenshots go to `e2e/screenshots/`.
 
 ## Done check
 A change is done only when:
-1. vitest passes
-2. tsc, oxlint and react-doctor are clean
-3. the page renders at http://localhost:5173. Check it with a browser screenshot.
+1. `npm run check` passes (vitest, tsc, oxlint, and every camera opens its photo in the browser)
+2. react-doctor is clean
+3. the screenshots in `e2e/screenshots/` look right
 
 ## HUD widgets
 - `useTelemetryFeed` keeps the latest `Telemetry` and a 60 s history, updated 10 times a second.
@@ -53,6 +56,13 @@ A change is done only when:
 - The HUD layer has `pointer-events: none`, so clicks go to the canvas.
 - Below 720 px the sparkline and hint are hidden.
 - Keyboard driving needs focus on the 3D view. Click it first.
+
+## Camera photos
+- `src/domain/cameras.ts` lists four cameras (Mastcam-Z, Navcam, Front Hazcam, WATSON), each with its GLB node and 4 hand-picked photos from the raw-image API (`https://mars.nasa.gov/rss/api/?feed=raw_images&category=mars2020&feedtype=json&ver=1.2&num=100&page=0&order=sol+desc&search=%7CNAVCAM_LEFT%7C`).
+- To pick photos, download them and look at them first. Keep color frames with Mars in view: horizons, the arm over the ground, close-up rocks. Skip empty sky, the sun, calibration targets, single-filter Mastcam-Z frames (keep `EBY`) and thumbnails.
+- Photos load live from mars.nasa.gov, one at a time, and the next one is preloaded. Loading many at once fails, so don't prefetch the whole list.
+- Hotspots are drei `<Html>` callouts: a marker on the part and a 44 px glowing button offset to its own side, because the mast and front cameras overlap on screen.
+- The viewer is a native `<dialog>`: shutter and flash, a top-to-bottom reveal, click to enlarge, ←/→ to browse, Esc to go back. The rover ignores drive keys while it is open.
 
 ## Target structure
 ```
@@ -69,10 +79,15 @@ src/domain/headingTape.ts      headingTicks for the compass tape
 src/domain/sparkline.ts        sparklinePath (bucketed SVG points)
 src/domain/rocks.ts            scatterRocks(seed, count, area)
 src/domain/telemetry.ts        toTelemetry, solAt (sols since landing)
+src/domain/cameras.ts          CAMERAS with curated NASA photos, daysAgo, ageLabel
+src/domain/photoViewer.ts      viewer reducer: open, step, toggleZoom, close
 src/domain/*.test.ts
-src/viewmodel/useKeyboard.ts, roverInput.ts, vehicle.ts (Rapier raycast vehicle), useTelemetryFeed.ts
+src/viewmodel/useKeyboard.ts, roverInput.ts, vehicle.ts (Rapier raycast vehicle), useTelemetryFeed.ts, usePhotoViewer.ts
 src/viewmodel/useRoverViewModel.ts
 src/view/model/splitWheels.ts, useRoverModel.ts   split the GLB's single Wheels_objs mesh into 6 wheels
+src/view/model/cameraAnchors.ts   camera node centers for the hotspots
+src/view/CameraHotspots.tsx, photo/PhotoViewer.tsx, photo/PhotoFrame.tsx, photo/icons.tsx
+e2e/check.mjs                  browser part of npm run check
 src/view/Scene.tsx, World.tsx, Terrain.tsx, Rocks.tsx, Rover.tsx, Tracks.tsx, textures.ts, SunLight.tsx, FollowCamera.tsx
 src/view/hud/Hud.tsx, DriveCluster.tsx, AttitudeWidget.tsx, MissionStrip.tsx, ControlsHint.tsx, WarningIcon.tsx
 src/App.tsx

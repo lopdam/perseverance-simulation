@@ -2,8 +2,10 @@ import { useFrame } from '@react-three/fiber'
 import { CuboidCollider, type RapierRigidBody, RigidBody } from '@react-three/rapier'
 import { type RefObject, useRef } from 'react'
 import type { Group } from 'three'
+import type { CameraId } from '../domain/cameras'
 import { heightAt } from '../domain/terrain'
 import type { WheelState } from '../viewmodel/useRoverViewModel'
+import { CameraHotspots } from './CameraHotspots'
 import type { RoverModel } from './model/useRoverModel'
 
 const ROVER_MASS_KG = 1025
@@ -15,9 +17,10 @@ type RoverProps = {
   model: RoverModel
   chassis: RefObject<RapierRigidBody | null>
   wheels: RefObject<WheelState[]>
+  onCameraOpen: (camera: CameraId) => void
 }
 
-export const Rover = ({ model, chassis, wheels }: RoverProps) => {
+export const Rover = ({ model, chassis, wheels, onCameraOpen }: RoverProps) => {
   const steerPivots = useRef<(Group | null)[]>([])
   const spinPivots = useRef<(Group | null)[]>([])
 
@@ -43,6 +46,7 @@ export const Rover = ({ model, chassis, wheels }: RoverProps) => {
     >
       <CuboidCollider args={BODY_HALF_EXTENTS} position={BODY_OFFSET} mass={ROVER_MASS_KG} />
       <primitive object={model.scene} />
+      <CameraHotspots anchors={model.anchors} onOpen={onCameraOpen} />
       {model.parts.map(({ slot, mount, meshes }, i) => (
         <group
           key={slot}

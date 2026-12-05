@@ -1,6 +1,8 @@
 import { useGLTF } from '@react-three/drei'
 import { useMemo } from 'react'
 import type { Mesh } from 'three'
+import { CAMERAS } from '../../domain/cameras'
+import { cameraAnchors } from './cameraAnchors'
 import { splitWheels } from './splitWheels'
 
 export const MODEL_URL = '/models/perseverance.glb'
@@ -17,7 +19,11 @@ export const useRoverModel = () => {
     })
     const parts = splitWheels(wheelsNode)
     wheelsNode.visible = false
-    return { scene, parts, mounts: parts.map(({ mount }) => mount) }
+    const anchors = cameraAnchors(
+      scene,
+      CAMERAS.map(({ node }) => node),
+    )
+    return { scene, parts, mounts: parts.map(({ mount }) => mount), anchors }
   }, [scene])
 }
 
