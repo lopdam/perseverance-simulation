@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa del repositorio Open MCT — telemetría de Percy</title>
+<style>
+  :root { --bg:#fbf6f1; --ink:#2b1a12; --muted:#6b5446; --mars:#b5512a; --soft:#f3e2d4; --line:#d8b9a3; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 2rem; margin: 0 0 8px; }
+  h2 { margin-top: 48px; border-bottom: 2px solid var(--line); padding-bottom: 6px; }
+  .lead { font-size: 1.25rem; background: var(--soft); border-left: 6px solid var(--mars); padding: 16px 20px; border-radius: 8px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; background:#fff; border:1px solid var(--line); border-radius:4px; padding:2px 6px; overflow-wrap:anywhere; }
+  .diagram { display:grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items:start; }
+  .lane h3 { margin: 0 0 12px; color: var(--mars); }
+  .flow { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:28px; }
+  .box { position:relative; background:#fff; border:2px solid var(--line); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; }
+  .box strong { font-size: 1.02rem; }
+  .box span { color: var(--muted); font-size: .95rem; }
+  .flow .box:not(:last-child)::after { content:"↓"; position:absolute; left:50%; bottom:-28px; transform:translateX(-50%); color:var(--mars); font-size:1.4rem; line-height:28px; }
+  .percy { border-color: var(--mars); background: var(--soft); }
+  .bridge { text-align:center; color:var(--muted); margin-top:20px; }
+  .pieces { counter-reset: p; list-style:none; padding:0; display:grid; gap:14px; }
+  .pieces li { background:#fff; border:2px solid var(--line); border-radius:10px; padding:14px 16px 14px 60px; position:relative; }
+  .pieces li::before { counter-increment:p; content:counter(p); position:absolute; left:16px; top:14px; width:30px; height:30px; border-radius:50%; background:var(--mars); color:#fff; display:grid; place-items:center; font-weight:700; }
+  ol.steps li { margin-bottom: 12px; }
+  details { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-top:16px; }
+  pre { overflow:auto; background:#2b1a12; color:#fbe7d6; padding:14px; border-radius:8px; font-size:.85rem; }
+  table { border-collapse: collapse; width:100%; background:#fff; }
+  td, th { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  @media (max-width: 760px) { .diagram { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Mapa del repositorio Open MCT</h1>
+<p>Cómo mostrar en Open MCT la telemetría de Percy (el rover Perseverance)</p>
+
+<p class="lead"><strong>Open MCT es como el tablero de un coche para una misión espacial.</strong> Es una página web, hecha por la NASA, que junta en una sola pantalla los datos que envía una nave (velocidad, temperatura, posición…) y los muestra en gráficas, tablas y relojes.</p>
+
+<h2>Cómo funciona, en un dibujo</h2>
+<p>A la izquierda, cómo se arma Open MCT. A la derecha, el viaje de un dato desde que nace hasta que aparece en una gráfica. Debajo de cada caja está el archivo y la línea exacta donde ocurre (<code>archivo:línea</code>).</p>
+<div class="diagram" role="img" aria-label="Diagrama de cajas y flechas: arranque de Open MCT y viaje de un dato de telemetría hasta la gráfica">
+  <section class="lane">
+    <h3>A. El núcleo y los plugins</h3>
+    <ol class="flow"><li class="box"><strong>Se crea Open MCT</strong><span>Se fabrica la única “central” de la aplicación.</span><code>openmct.js:35</code></li><li class="box"><strong>El núcleo prepara sus servicios</strong><span>Entre otros, el servicio de objetos (lo que aparece en el árbol) y el de telemetría (los datos).</span><code>src/MCT.js:175 · src/MCT.js:183</code></li><li class="box"><strong>Se instalan plugins</strong><span>Instalar un plugin es solo entregarle la central para que añada lo suyo.</span><code>src/MCT.js:435</code></li><li class="box"><strong>Arranca la pantalla</strong><span>Se dibuja la interfaz y todo empieza a funcionar.</span><code>src/MCT.js:411</code></li></ol>
+    <p class="bridge">Un <strong>plugin</strong> es una pieza que se enchufa al núcleo y le añade algo nuevo: un tipo de objeto, una vista o una fuente de datos. Percy entrará como un plugin.</p>
+  </section>
+  <section class="lane">
+    <h3>B. El viaje de un dato de telemetría</h3>
+    <ol class="flow">
+      <li class="box percy"><strong>0. Percy produce un dato</strong><span>En nuestro simulador: velocidad, rumbo, elevación y odómetro, varias veces por segundo.</span><code>claude/src/domain/telemetry.ts (nuestro proyecto)</code></li>
+      <li class="box"><strong>1. Se describe el dato</strong><span>Se dice qué trae cada medición: la hora (eje X) y el valor (eje Y).</span><code>example/generator/GeneratorMetadataProvider.js:146</code></li><li class="box"><strong>2. Se registra quién da los datos</strong><span>El plugin presenta a su “proveedor” ante el servicio de telemetría.</span><code>example/generator/plugin.js:166 → src/api/telemetry/TelemetryAPI.js:167</code></li><li class="box"><strong>3. La gráfica acepta el objeto</strong><span>Si el objeto tiene números, Open MCT ofrece una gráfica automáticamente.</span><code>src/plugins/plot/PlotViewProvider.js:39</code></li><li class="box"><strong>4. La gráfica pide datos</strong><span>Pide lo que pasará a partir de ahora (tiempo real) y lo que ya pasó (histórico), dentro del rango de tiempo elegido.</span><code>src/plugins/plot/configuration/PlotSeries.js:214 · :228</code></li><li class="box"><strong>5. Open MCT busca al proveedor correcto</strong><span>Pregunta a cada proveedor “¿tú tienes datos de esto?” y llama al que dice que sí.</span><code>src/api/telemetry/TelemetryAPI.js:206 → :495</code></li><li class="box"><strong>6. El proveedor responde</strong><span>Entrega la lista de mediciones, y luego cada medición nueva cuando llega.</span><code>example/generator/GeneratorProvider.js:91 · :101</code></li><li class="box"><strong>7. El punto se añade a la serie</strong><span>Cada medición se guarda en orden y se avisa: “llegó un punto”.</span><code>src/plugins/plot/configuration/PlotSeries.js:436 → :471</code></li><li class="box"><strong>8. El punto se dibuja</strong><span>La tarjeta gráfica pinta la línea en pantalla.</span><code>src/plugins/plot/chart/MctChart.vue:768 → src/plugins/plot/draw/DrawWebGL.js:204</code></li>
+    </ol>
+  </section>
+</div>
+
+<h2>Las 5 piezas clave para conectar Percy</h2>
+<ol class="pieces">
+  <li><strong>Un plugin propio (“PercyPlugin”).</strong> La caja que contiene todo lo demás. Open MCT lo enchufa con <code>install</code>.<br><code>src/MCT.js:435</code></li>
+  <li><strong>Una carpeta “Perseverance” en el árbol.</strong> Se añade como raíz para que el operador la vea al abrir la pantalla.<br><code>src/api/objects/ObjectAPI.js:498</code> (ejemplo real: <code>src/plugins/staticRootPlugin/plugin.js:54</code>)</li>
+  <li><strong>Un proveedor de objetos.</strong> Dice qué hay dentro de la carpeta: “Velocidad”, “Rumbo”, “Elevación”, “Odómetro”.<br><code>src/api/objects/ObjectAPI.js:168</code> (ejemplo real: <code>src/plugins/staticRootPlugin/plugin.js:55</code>)</li>
+  <li><strong>Un tipo de objeto con su descripción de datos.</strong> Explica que cada medición trae una hora (eje X) y un valor (eje Y). Si el objeto lleva esta descripción, Open MCT la entiende sin más código.<br><code>src/api/types/TypeRegistry.js:59</code> · <code>src/api/telemetry/DefaultMetadataProvider.js:50</code> · ejemplo de “hora” y “valor”: <code>example/generator/GeneratorMetadataProvider.js:14</code> y <code>:50</code></li>
+  <li><strong>Un proveedor de telemetría.</strong> El que de verdad entrega los datos: el histórico cuando se lo piden y cada dato nuevo en cuanto llega. Con esto, la gráfica aparece sola.<br><code>src/api/telemetry/TelemetryAPI.js:167</code> (ejemplo real: <code>example/generator/GeneratorProvider.js:91</code> y <code>:101</code>)</li>
+</ol>
+
+<h2>Cómo conectamos Percy</h2>
+<ol class="steps">
+  <li><strong>Elegir qué medir.</strong> Velocidad, rumbo, elevación y odómetro. Cada medición lleva la hora en la que se tomó.</li>
+  <li><strong>Sacar los datos del simulador.</strong> El simulador del rover ya calcula estos valores 10 veces por segundo. Los enviamos a un pequeño servidor “repetidor” por WebSocket (un canal que deja la conexión abierta), que además guarda el historial.</li>
+  <li><strong>Crear el plugin “PercyPlugin”.</strong> Una función que recibe Open MCT y dentro registra las piezas 2 a 5.</li>
+  <li><strong>Añadir la carpeta y los objetos.</strong> Raíz “Perseverance” con cuatro objetos dentro, uno por medición.</li>
+  <li><strong>Describir el dato.</strong> En cada objeto: <code>utc</code> como hora (eje X) y <code>value</code> como valor (eje Y), con su unidad (m/s, °, m).</li>
+  <li><strong>Crear el proveedor de telemetría.</strong>
+    <ul>
+      <li><em>¿Es de Percy?</em> Responde “sí” solo para los objetos de la carpeta Perseverance.</li>
+      <li><em>Tiempo real:</em> al abrir la gráfica, escucha el WebSocket y entrega cada dato nuevo.</li>
+      <li><em>Histórico:</em> cuando la gráfica pide “desde las 10:00 hasta las 10:15”, devuelve esas mediciones guardadas.</li>
+    </ul>
+  </li>
+  <li><strong>Enchufar y arrancar.</strong> Instalar el plugin junto a los que ya usa el ejemplo y arrancar Open MCT.</li>
+  <li><strong>Comprobar.</strong> Conducir el rover en el simulador, abrir “Perseverance → Velocidad” en Open MCT y ver la línea moverse en vivo.</li>
+</ol>
+
+<details>
+  <summary>Para el equipo técnico: esqueleto del plugin (no se ha ejecutado)</summary>
+<pre>const PercyPlugin = () =&gt; (openmct) =&gt; {
+  const namespace = 'percy';
+  const measures = [
+    { key: 'speed', name: 'Velocidad', unit: 'm/s' },
+    { key: 'heading', name: 'Rumbo', unit: '°' },
+    { key: 'elevation', name: 'Elevación', unit: 'm' },
+    { key: 'distance', name: 'Odómetro', unit: 'm' },
+  ];
+
+  openmct.types.addType('percy.telemetry', { name: 'Medición de Percy', cssClass: 'icon-telemetry' });
+  openmct.objects.addRoot({ namespace, key: 'rover' });
+  openmct.objects.addProvider(namespace, { get: (id) =&gt; Promise.resolve(toDomainObject(id, measures)) });
+
+  openmct.telemetry.addProvider({
+    supportsRequest: (object) =&gt; object.identifier.namespace === namespace,
+    supportsSubscribe: (object) =&gt; object.identifier.namespace === namespace,
+    request: (object, { start, end }) =&gt; fetchHistory(object.identifier.key, start, end),
+    subscribe: (object, callback) =&gt; listenLive(object.identifier.key, callback),
+  });
+};
+
+// Cada objeto de medición lleva: telemetry.values = [
+//   { key: 'utc', format: 'utc', hints: { domain: 1 } },
+//   { key: 'value', unit, hints: { range: 1 } } ]</pre>
+</details>
+
+<h2>Commit analizado</h2>
+<table>
+  <tr><th>Repositorio</th><td><code>https://github.com/nasa/openmct</code> (rama <code>master</code>)</td></tr>
+  <tr><th>Commit</th><td><code>0b8712fa2b357429f1f0600222d6469c809fd581</code></td></tr>
+  <tr><th>Fecha y autor</th><td>2026-12-02, Andrew Henry</td></tr>
+  <tr><th>Mensaje</th><td>[CI] GHA reorg in preparation for larger automation changes (#8460)</td></tr>
+  <tr><th>Nota</th><td>Las líneas citadas valen para este commit; si el repositorio cambia, pueden moverse.</td></tr>
+</table>
+</main>
+</body>
+</html>

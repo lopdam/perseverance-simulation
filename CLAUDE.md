@@ -1,0 +1,95 @@
+# Perseverance Mars Simulator
+
+A browser 3D simulation of NASA's Perseverance rover driving on Mars terrain, with a HUD of telemetry widgets over the 3D view. It's the demo project for a 1-hour Claude Code class.
+
+## Stack
+- Vite + React + TypeScript
+- three, @react-three/fiber, @react-three/drei, simplex-noise
+- @react-three/rapier (Rapier physics: raycast vehicle with six wheels, Mars gravity −3.71 m/s², heightfield terrain)
+- Rover model: real NASA GLB in `public/models/perseverance.glb`, from https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/3D%20Models/Mars%202020%20Perseverance%20Rover/Mars%202020%20Perseverance%20Rover.glb
+- vitest for tests
+
+## Rules
+- Everything runs in containers (Podman). Never run `npm`, `npx` or `node` on the host.
+- Arrow function components only.
+- MVVM with clean layers. The dependency direction is `domain → viewmodel → view`:
+  - `src/domain/` holds pure TypeScript functions and types, with no React or three.js imports
+  - `src/viewmodel/` holds hooks that turn input and domain functions into state for the view
+  - `src/view/` holds R3F and HTML components that only read the viewmodel
+- Write in a functional style: `map`, `filter` and `reduce` over loops, and immutable state updates.
+- Follow SOLID: one responsibility per file, small functions.
+- Add no comments unless the code cannot show the why.
+- Don't add a dependency for a few lines of code. Use no state library. Physics goes through Rapier only.
+
+## Commands
+```sh
+podman machine start                                   # once per boot
+podman compose build                                   # build the image
+podman compose run --rm web npm i <pkg>                # add a dependency
+podman compose up -d web                               # dev server → http://localhost:5173
+podman compose logs -f web                             # dev server logs
+podman compose down                                    # stop
+podman compose run --rm web npx vitest run             # tests
+podman compose run --rm web npx tsc -b                 # type check
+podman compose run --rm web npx oxlint                 # lint
+podman compose run --rm web npx react-doctor@latest    # React analysis
+```
+The Vite dev server must listen on `0.0.0.0` and use `server.watch.usePolling: true` so hot reload works through the bind mount. `node_modules` lives in the named volume `node_modules`, not on the host.
+Run the dev server detached (`-d`). An attached `up` exits when another `podman compose run` container finishes.
+
+## Done check
+A change is done only when:
+1. vitest passes
+2. tsc, oxlint and react-doctor are clean
+3. the page renders at http://localhost:5173. Check it with a browser screenshot.
+
+## HUD widgets
+- `useTelemetryFeed` keeps the latest `Telemetry` and a 60 s history, updated 10 times a second.
+- Every value is shown once, and the most important values are the most prominent:
+  - Bottom-center drive cluster: the heading tape, speed and a 60 s speed sparkline.
+  - Bottom-left attitude: an artificial horizon, pitch and roll, and the tilt status (caution at 15° or more, warning at 25° or more, shown with an icon and text, not by color alone).
+  - Top-left mission strip: Sol, odometer and elevation.
+  - Bottom-right controls hint: it fades out after the first drive key.
+- The HUD layer has `pointer-events: none`, so clicks go to the canvas.
+- Below 720 px the sparkline and hint are hidden.
+- Keyboard driving needs focus on the 3D view. Click it first.
+
+## Target structure
+```
+Dockerfile, compose.yaml, .dockerignore
+public/models/perseverance.glb   real NASA model (4.99 MB)
+src/domain/random.ts           seededRandom(seed)
+src/domain/terrain.ts          heightAt (flat landing zone), sampleHeights/columnMajor shared by mesh and collider
+src/domain/rover.ts            RoverState, orientation, nextRoverState (read from the physics body)
+src/domain/drive.ts            driveCommand: per-wheel steering/force/brake (Ackermann + turn in place)
+src/domain/tracks.ts           wheel track points and ribbon mesh math
+src/domain/telemetryHistory.ts appendSample (bounded history)
+src/domain/attitude.ts         tiltStatus
+src/domain/headingTape.ts      headingTicks for the compass tape
+src/domain/sparkline.ts        sparklinePath (bucketed SVG points)
+src/domain/rocks.ts            scatterRocks(seed, count, area)
+src/domain/telemetry.ts        toTelemetry, solAt (sols since landing)
+src/domain/*.test.ts
+src/viewmodel/useKeyboard.ts, roverInput.ts, vehicle.ts (Rapier raycast vehicle), useTelemetryFeed.ts
+src/viewmodel/useRoverViewModel.ts
+src/view/model/splitWheels.ts, useRoverModel.ts   split the GLB's single Wheels_objs mesh into 6 wheels
+src/view/Scene.tsx, World.tsx, Terrain.tsx, Rocks.tsx, Rover.tsx, Tracks.tsx, textures.ts, SunLight.tsx, FollowCamera.tsx
+src/view/hud/Hud.tsx, DriveCluster.tsx, AttitudeWidget.tsx, MissionStrip.tsx, ControlsHint.tsx, WarningIcon.tsx
+src/App.tsx
+```
+
+## Class runbook (60 min)
+| min | Step | Claude Code feature |
+|---|---|---|
+| 0–5 | Open the empty folder and run `claude` | starting a session, permission modes |
+| 5–10 | Review this CLAUDE.md | project memory, `/init` |
+| 10–15 | Ask for the implementation plan | Plan mode (shift+tab), clarifying questions |
+| 15–22 | Dockerfile, compose and the Vite scaffold in the container | running shell commands, approving permissions |
+| 22–30 | `terrain.ts`, `rover.ts` and vitest | code plus tests, Claude runs and fixes the tests |
+| 30–40 | Scene, Terrain, Rover GLB and FollowCamera | multi-file edits, hot reload, screenshot check |
+| 40–47 | Keyboard driving, viewmodel and HUD | iterating from a bug report ("rover sinks into the ground") |
+| 47–53 | react-doctor, then `/code-review` or `/simplify` | analysis and review loop |
+| 53–58 | A live audience request, such as dust particles or sky colour | fast iteration, `/rewind` |
+| 58–60 | Recap | `/cost`, `/memory`, next steps |
+
+Backup: the branch `final` has one commit per runbook step. Check out the matching commit if a live step stalls.
