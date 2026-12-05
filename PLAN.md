@@ -9,7 +9,7 @@ Decisions so far:
 - **Hosting:** none. The site only runs locally.
 - **CLAUDE.md:** holds the project rules and the class steps, so Claude Code follows them during the live demo.
 
-Environment found: Podman 6.2.1 with `podman-machine-default` (currently **stopped**) and `/usr/local/bin/docker-compose`, which `podman compose` uses as its provider. Docker Desktop is not installed.
+Environment found: Docker Desktop with Docker Compose.
 
 ## Deliverables (files)
 ```
@@ -47,13 +47,13 @@ Dependencies added: `three @react-three/fiber @react-three/drei simplex-noise`, 
 - No fallback mesh, because the real model is required.
 
 ## Container workflow (no host installs)
-- `podman machine start` (once, before class)
-- Scaffold: `podman compose run --rm web npm create vite@latest . -- --template react-ts`. Use a temp directory and copy in if Vite refuses a non-empty directory.
-- Deps: `podman compose run --rm web npm i <pkgs>`
-- Dev server: `podman compose up web` runs `npm run dev -- --host 0.0.0.0`. Open http://localhost:5173
-- Tests: `podman compose run --rm web npx vitest run`
-- Analysis: `podman compose run --rm web npx react-doctor@latest` and `npx tsc --noEmit`
-- Set `vite.config.ts` `server.watch.usePolling: true` so hot reload works across the Podman bind mount.
+- `open -a Docker` (once, before class)
+- Scaffold: `docker compose run --rm web npm create vite@latest . -- --template react-ts`. Use a temp directory and copy in if Vite refuses a non-empty directory.
+- Deps: `docker compose run --rm web npm i <pkgs>`
+- Dev server: `docker compose up web` runs `npm run dev -- --host 0.0.0.0`. Open http://localhost:5173
+- Tests: `docker compose run --rm web npx vitest run`
+- Analysis: `docker compose run --rm web npx react-doctor@latest` and `npx tsc --noEmit`
+- Set `vite.config.ts` `server.watch.usePolling: true` so hot reload works across the Docker bind mount.
 
 ## CLAUDE.md contents
 1. **Project:** a one-line summary of the Mars rover sim.
@@ -79,9 +79,9 @@ Dependencies added: `three @react-three/fiber @react-three/drei simplex-noise`, 
 **Backup:** before class, build the full project on a git branch `final`. If any live step stalls, run `git checkout` to the matching commit (one commit per timeline step).
 
 ## Verification
-1. `podman compose run --rm web npx vitest run` passes. It covers `stepRover` (forward, turn, clamp) and checks that `heightAt` is deterministic for a given seed.
-2. `podman compose run --rm web npx tsc --noEmit` and `npx react-doctor@latest` are clean.
-3. `podman compose up web` starts the app. At http://localhost:5173 the real NASA rover loads, about 3 m long and facing forward, on red terrain, WASD drives it, the camera follows, the rover tilts on slopes and does not clip through the ground, and the HUD numbers update. Check with a browser screenshot.
+1. `docker compose run --rm web npx vitest run` passes. It covers `stepRover` (forward, turn, clamp) and checks that `heightAt` is deterministic for a given seed.
+2. `docker compose run --rm web npx tsc --noEmit` and `npx react-doctor@latest` are clean.
+3. `docker compose up web` starts the app. At http://localhost:5173 the real NASA rover loads, about 3 m long and facing forward, on red terrain, WASD drives it, the camera follows, the rover tilts on slopes and does not clip through the ground, and the HUD numbers update. Check with a browser screenshot.
 4. `npm` never runs on the host. Check that `ls node_modules` on the host shows only the empty mount point.
 
 ## Next actions once this plan is approved
@@ -89,7 +89,7 @@ Dependencies added: `three @react-three/fiber @react-three/drei simplex-noise`, 
 2. Update `CLAUDE.md`: in Stack, add the model and its source URL. In Target structure, mark it as the real NASA model.
 
 ## Open risks
-- The Podman machine must be running, and the first image pull plus `npm i` take a few minutes. Do both before class.
+- Docker Desktop must be running, and the first image pull plus `npm i` take a few minutes. Do both before class.
 - The NASA GLB's scale and front direction are unknown until it loads. The first render in class may need one tweak to the scale or rotation, and that's a good live "iterate from a screenshot" moment.
 ## Phase 2 (done): Mission Control + physics
 - **Open MCT:** an `openmct` panel (an iframe of `/mct.html`) inside the sim page. Telemetry goes over BroadcastChannel and history comes from the sim's ring buffer.

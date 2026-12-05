@@ -11,7 +11,7 @@ A browser 3D simulation of NASA's Perseverance rover driving on Mars terrain, wi
 - Image: `node:24-bookworm-slim` plus Chromium (Debian, so the `node_modules` volume holds glibc binaries)
 
 ## Rules
-- Everything runs in containers (Podman). Never run `npm`, `npx` or `node` on the host.
+- Everything runs in containers (Docker). Never run `npm`, `npx` or `node` on the host.
 - Arrow function components only.
 - MVVM with clean layers. The dependency direction is `domain → viewmodel → view`:
   - `src/domain/` holds pure TypeScript functions and types, with no React or three.js imports
@@ -24,22 +24,23 @@ A browser 3D simulation of NASA's Perseverance rover driving on Mars terrain, wi
 
 ## Commands
 ```sh
-podman machine start                                   # once per boot
-podman compose build                                   # build the image
-podman compose run --rm web npm i <pkg>                # add a dependency
-podman compose up -d web                               # dev server → http://localhost:5173
-podman compose logs -f web                             # dev server logs
-podman compose down                                    # stop
-podman compose run --rm web npx vitest run             # tests
-podman compose run --rm web npx tsc -b                 # type check
-podman compose run --rm web npx oxlint                 # lint
-podman compose run --rm web npx react-doctor@latest    # React analysis
-podman compose run --rm web npm run check              # vitest, tsc, oxlint, then a browser run against the dev server
-podman compose run --rm web npm run build              # production build into dist/, the same one Vercel runs
+open -a Docker                                         # start Docker Desktop, once per boot
+docker compose build                                   # build the image
+docker compose run --rm web npm ci                     # install dependencies into the node_modules volume
+docker compose run --rm web npm i <pkg>                # add a dependency
+docker compose up -d web                               # dev server → http://localhost:5173
+docker compose logs -f web                             # dev server logs
+docker compose down                                    # stop
+docker compose run --rm web npx vitest run             # tests
+docker compose run --rm web npx tsc -b                 # type check
+docker compose run --rm web npx oxlint                 # lint
+docker compose run --rm web npx react-doctor@latest    # React analysis
+docker compose run --rm web npm run check              # vitest, tsc, oxlint, then a browser run against the dev server
+docker compose run --rm web npm run build              # production build into dist/, the same one Vercel runs
 ```
 Deploy: Vercel's GitHub integration deploys every push to `main` and gives each PR a preview URL. Build settings live in `vercel.json`.
 The Vite dev server must listen on `0.0.0.0` and use `server.watch.usePolling: true` so hot reload works through the bind mount. `node_modules` lives in the named volume `node_modules`, not on the host.
-Run the dev server detached (`-d`). An attached `up` exits when another `podman compose run` container finishes.
+Run the dev server detached (`-d`). An attached `up` exits when another `docker compose run` container finishes.
 `npm run check` opens `http://web:5173` (allowed in `server.allowedHosts`), so the dev server must be up. Its screenshots go to `e2e/screenshots/`.
 
 ## Done check
