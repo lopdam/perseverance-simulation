@@ -17,12 +17,13 @@ export type WorldProps = {
   onCameraOpen: (camera: CameraId) => void
   paused: boolean
   keys: RefObject<ReadonlySet<string>>
+  timeOffsetMs: number
 }
 
-export const World = ({ onTelemetry, onCameraOpen, paused, keys }: WorldProps) => {
+export const World = ({ onTelemetry, onCameraOpen, paused, keys, timeOffsetMs }: WorldProps) => {
   const model = useRoverModel()
-  const { chassis, rover, wheels } = useRoverViewModel(model.mounts, onTelemetry, paused, keys)
-  const sun = useMarsSun()
+  const { chassis, rover, wheels } = useRoverViewModel(model.mounts, onTelemetry, paused, keys, timeOffsetMs)
+  const sun = useMarsSun(timeOffsetMs)
 
   return (
     <>

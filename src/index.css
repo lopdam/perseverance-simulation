@@ -79,10 +79,72 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
-.hud-mission {
+.hud-top-left {
   grid-area: mission;
   justify-self: start;
   align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud-time {
+  display: grid;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.time-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.time-offset {
+  font-variant-numeric: tabular-nums;
+}
+
+.time-slider {
+  width: 100%;
+  min-height: 24px;
+  margin: 0;
+  accent-color: var(--hud-accent);
+  cursor: pointer;
+}
+
+.time-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.time-button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgb(224 176 138 / 0.4);
+  border-radius: 6px;
+  background: none;
+  color: var(--hud-fg);
+  font: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 150ms ease-out;
+}
+
+.time-button:hover:not(:disabled) {
+  background: rgb(60 30 15 / 0.9);
+}
+
+.time-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.hud-time :focus-visible {
+  outline: 2px solid var(--hud-accent);
+  outline-offset: 2px;
 }
 
 .hud-contact {
@@ -314,7 +376,7 @@ kbd {
     padding: 8px;
   }
 
-  .hud-mission {
+  .hud-top-left {
     justify-self: stretch;
   }
 
@@ -801,7 +863,8 @@ kbd {
     transition: none;
   }
 
-  .touch-button {
+  .touch-button,
+  .time-button {
     transition: none;
   }
 

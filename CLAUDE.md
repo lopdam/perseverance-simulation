@@ -55,13 +55,14 @@ A change is done only when:
   - Bottom-center drive cluster: the heading tape, speed and a 60 s speed sparkline.
   - Bottom-left attitude: an artificial horizon, pitch and roll, and the tilt status (caution at 15° or more, warning at 25° or more, shown with an icon and text, not by color alone).
   - Top-left mission strip: Sol, LMST (Jezero local mean solar time), odometer and elevation.
+  - Top-left time travel, under the mission strip: a slider shifts the Mars clock ±12 Mars hours (15 min steps) for the sun, sky and telemetry. Noon jumps to 12:00 LMST the shortest way, and Live resets. Keys pressed inside it don't reach the rover.
   - Bottom-right controls hint: it fades out after the first drive key.
-  - Top-right developer contact: GitHub link only. Besides the touch pads, it is the only HUD element with `pointer-events: auto`. Below 720 px it shows only the icon.
+  - Top-right developer contact: GitHub link only. Besides the touch pads and the time-travel widget, it is the only HUD element with `pointer-events: auto`. Below 720 px it shows only the icon.
 - The HUD layer has `pointer-events: none`, so clicks go to the canvas.
 - Below 720 px the sparkline and hint are hidden.
 - Keyboard driving needs focus on the 3D view. Click it first.
 - Camera: drag (mouse or one finger) orbits around the rover, wheel or pinch zooms, Q/E and −/= do the same from the keyboard. The orbit is relative to the rover heading and eases back behind it 2.5 s after the last input (not under reduced motion). A Rapier ray cast keeps the camera out of terrain and rocks.
-- Sun: placed from the real current time at Jezero (Mars24 algorithm in `marsSun.ts`), so the scene can be at night (dark sky, stars, dim ambient). `npm run check` shifts the page clock to 13:00 LMST for `rover-daytime.png`.
+- Sun: placed from the real current time at Jezero (Mars24 algorithm in `marsSun.ts`), so the scene can be at night (dark sky, stars, dim ambient). `npm run check` presses Noon in the time-travel widget for `rover-daytime.png`, then Live.
 - Touch screens (`pointer: coarse`) get hold-to-drive pads that send the arrow key codes into the same pressed set: steering bottom-left, throttle bottom-right, 64 px buttons. The keyboard hint is hidden there. The pads also have `pointer-events: auto`.
 
 ## Camera photos
@@ -86,19 +87,20 @@ src/domain/headingTape.ts      headingTicks for the compass tape
 src/domain/sparkline.ts        sparklinePath (bucketed SVG points)
 src/domain/rocks.ts            scatterRocks(seed, count, area)
 src/domain/telemetry.ts        toTelemetry, solAt (sols since landing)
+src/domain/timeTravel.ts       MARS_HOUR_MS, travelOffsetMs, offsetToLmst, offsetLabel
 src/domain/marsSun.ts          marsClock (LMST/LTST, Ls), marsSun (elevation/azimuth at Jezero), sunDirection, daylight
 src/domain/orbit.ts            Orbit, CHASE_ORBIT, rotateOrbit, zoomOrbit, relaxOrbit, orbitOffset
 src/domain/cameras.ts          CAMERAS with curated NASA photos, daysAgo, ageLabel
 src/domain/photoViewer.ts      viewer reducer: open, step, toggleZoom, close
 src/domain/*.test.ts
-src/viewmodel/useDriveInput.ts (keyboard + touch pressed set), roverInput.ts, vehicle.ts (Rapier raycast vehicle), useTelemetryFeed.ts, usePhotoViewer.ts, useMarsSun.ts, useOrbitInput.ts (drag/pinch/wheel/keys), useCameraClearance.ts (Rapier ray cast)
+src/viewmodel/useDriveInput.ts (keyboard + touch pressed set), roverInput.ts, vehicle.ts (Rapier raycast vehicle), useTelemetryFeed.ts, usePhotoViewer.ts, useMarsSun.ts, useTimeTravel.ts, useOrbitInput.ts (drag/pinch/wheel/keys), useCameraClearance.ts (Rapier ray cast)
 src/viewmodel/useRoverViewModel.ts
 src/view/model/splitWheels.ts, useRoverModel.ts   split the GLB's single Wheels_objs mesh into 6 wheels
 src/view/model/cameraAnchors.ts   camera node centers for the hotspots
 src/view/CameraHotspots.tsx, photo/PhotoViewer.tsx, photo/PhotoFrame.tsx, photo/icons.tsx
 e2e/check.mjs                  browser part of npm run check
 src/view/Scene.tsx, World.tsx, MarsSky.tsx, Terrain.tsx, Rocks.tsx, Rover.tsx, Tracks.tsx, textures.ts, SunLight.tsx, FollowCamera.tsx
-src/view/hud/Hud.tsx, DriveCluster.tsx, AttitudeWidget.tsx, MissionStrip.tsx, ControlsHint.tsx, DeveloperContact.tsx, WarningIcon.tsx, TouchDrive.tsx
+src/view/hud/Hud.tsx, DriveCluster.tsx, AttitudeWidget.tsx, MissionStrip.tsx, ControlsHint.tsx, DeveloperContact.tsx, WarningIcon.tsx, TouchDrive.tsx, TimeTravel.tsx
 src/App.tsx
 ```
 

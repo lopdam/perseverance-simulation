@@ -17,6 +17,7 @@ export const useRoverViewModel = (
   onTelemetry: (telemetry: Telemetry) => void,
   paused: boolean,
   keys: RefObject<ReadonlySet<string>>,
+  timeOffsetMs: number,
 ) => {
   const { world } = useRapier()
   const chassis = useRef<RapierRigidBody>(null)
@@ -66,7 +67,7 @@ export const useRoverViewModel = (
     sincePublish.current += delta
     if (sincePublish.current < PUBLISH_INTERVAL_SECONDS) return
     sincePublish.current = 0
-    onTelemetry(toTelemetry(rover.current, Date.now()))
+    onTelemetry(toTelemetry(rover.current, Date.now() + timeOffsetMs))
   })
 
   return { chassis, rover, wheels }

@@ -1,15 +1,11 @@
 import { mkdir } from 'node:fs/promises'
 import puppeteer from 'puppeteer-core'
-import { JEZERO, marsClock } from '../src/domain/marsSun.ts'
 
 const APP_URL = process.env.CHECK_URL ?? 'http://web:5173/'
 const OUT_DIR = 'e2e/screenshots'
 const CAMERAS = ['mastcam', 'navcam', 'hazcam', 'watson']
 const PHOTO_TIMEOUT_MS = 60_000
 const CHROMIUM_FLAGS = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
-
-const SOL_MS = 88_775_244
-const DAYTIME_LMST = 13
 
 const inSequence = (items, step) => items.reduce((chain, item) => chain.then(() => step(item)), Promise.resolve())
 
@@ -100,20 +96,22 @@ const checkTouchDrive = async (page) => {
   await checkTouchOrbit(page)
 }
 
-const checkDaytime = async (browser) => {
-  const offsetMs = (((DAYTIME_LMST - marsClock(Date.now(), JEZERO.lonEastDeg).lmstHours + 24) % 24) * SOL_MS) / 24
+const offsetText = (page) => page.$eval('.time-offset', (output) => output.textContent)
+
+const checkTimeTravel = async (browser) => {
   const day = await browser.newPage()
-  await day.evaluateOnNewDocument((offset) => {
-    const realNow = Date.now
-    Date.now = () => realNow() + offset
-  }, offsetMs)
   await day.setViewport({ width: 1440, height: 900 })
   await day.goto(APP_URL, { waitUntil: 'networkidle2', timeout: 120_000 })
-  await day.waitForFunction(() => /LMST\s*13:/.test(document.querySelector('.hud-mission')?.textContent ?? ''), { timeout: 120_000 })
+  await day.waitForFunction((count) => document.querySelectorAll('[data-camera]').length === count, { timeout: 120_000 }, CAMERAS.length)
+  await day.click('.hud-time ::-p-text(Noon)')
+  await day.waitForFunction(() => /LMST\s*12:/.test(document.querySelector('.hud-mission')?.textContent ?? ''), { timeout: 10_000 })
   await new Promise((resolve) => setTimeout(resolve, 2000))
   await day.screenshot({ path: `${OUT_DIR}/rover-daytime.png` })
+  console.log(`✓ time travel to noon: ${await offsetText(day)}`)
+  await day.click('.hud-time ::-p-text(Live)')
+  await day.waitForFunction(() => document.querySelector('.time-offset')?.textContent === 'Live')
   await day.close()
-  console.log('✓ daytime sun')
+  console.log('✓ back to live time')
 }
 
 await mkdir(OUT_DIR, { recursive: true })
@@ -136,7 +134,7 @@ try {
   await checkArrowBrowsing(page)
   await checkMouseOrbit(page)
   await checkTouchDrive(page)
-  await checkDaytime(browser)
+  await checkTimeTravel(browser)
   if (pageErrors.length) throw new Error(`page errors: ${pageErrors.join(' | ')}`)
   console.log(`check passed, screenshots in ${OUT_DIR}`)
 } catch (error) {
