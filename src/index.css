@@ -366,11 +366,11 @@ kbd {
 @media (max-width: 720px) {
   .hud-layer {
     grid-template-columns: 1fr auto;
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto 1fr auto auto;
     grid-template-areas:
       'mission contact'
-      'attitude attitude'
       '. .'
+      'attitude attitude'
       'drive drive';
     gap: 8px;
     padding: 8px;
@@ -386,8 +386,23 @@ kbd {
   }
 
   .hud-attitude {
-    justify-self: end;
-    align-self: start;
+    justify-self: start;
+    align-self: end;
+  }
+
+  .hud-time {
+    grid-template-columns: 1fr auto;
+    column-gap: 12px;
+    align-items: center;
+  }
+
+  .time-header {
+    grid-column: 1 / -1;
+  }
+
+  .time-button {
+    flex: none;
+    padding: 0 12px;
   }
 
   .hud-drive {
@@ -843,18 +858,19 @@ kbd {
 
 @media (pointer: coarse) and (max-width: 720px) {
   .hud-layer {
-    grid-template-rows: auto auto 1fr auto auto;
+    grid-template-rows: auto 1fr auto auto auto;
     grid-template-areas:
       'mission contact'
-      'attitude attitude'
       '. .'
+      'attitude throttle'
       'steer throttle'
       'drive drive';
     padding-bottom: max(8px, env(safe-area-inset-bottom));
   }
 
   .hud-attitude {
-    justify-self: end;
+    justify-self: start;
+    align-self: end;
   }
 }
 
