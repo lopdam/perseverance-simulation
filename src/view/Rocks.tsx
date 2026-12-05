@@ -20,7 +20,7 @@ export const Rocks = () => {
 
   return (
     <InstancedRigidBodies instances={instances} type="fixed" colliders="ball">
-      <instancedMesh args={[undefined, undefined, instances.length]} castShadow receiveShadow>
+      <instancedMesh args={[undefined, undefined, instances.length]} castShadow receiveShadow frustumCulled={false}>
         <dodecahedronGeometry args={[1, 0]} />
         <meshStandardMaterial color="#5b3424" roughness={1} flatShading />
       </instancedMesh>
