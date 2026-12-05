@@ -35,7 +35,9 @@ podman compose run --rm web npx tsc -b                 # type check
 podman compose run --rm web npx oxlint                 # lint
 podman compose run --rm web npx react-doctor@latest    # React analysis
 podman compose run --rm web npm run check              # vitest, tsc, oxlint, then a browser run against the dev server
+podman compose run --rm web npm run build              # production build into dist/, the same one Vercel runs
 ```
+Deploy: Vercel's GitHub integration deploys every push to `main` and gives each PR a preview URL. Build settings live in `vercel.json`.
 The Vite dev server must listen on `0.0.0.0` and use `server.watch.usePolling: true` so hot reload works through the bind mount. `node_modules` lives in the named volume `node_modules`, not on the host.
 Run the dev server detached (`-d`). An attached `up` exits when another `podman compose run` container finishes.
 `npm run check` opens `http://web:5173` (allowed in `server.allowedHosts`), so the dev server must be up. Its screenshots go to `e2e/screenshots/`.

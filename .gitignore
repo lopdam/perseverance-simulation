@@ -12,6 +12,7 @@ dist
 dist-ssr
 e2e/screenshots
 *.local
+.vercel
 .claude/settings.local.json
 
 # Editor directories and files
